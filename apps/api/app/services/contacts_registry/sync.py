@@ -277,7 +277,7 @@ def sync_contacts(db: Session, mode: str, rows: list[ContactRow]) -> dict:
     source_rows = rows
     if mode == "pull":
         source_rows = [ContactRow(**r) for r in fetch_sheet_rows()]
-    source_rows = _dedupe_source_rows(source_rows)
+        source_rows = _dedupe_source_rows(source_rows)
 
     stale_internal_contacts_purged, stale_internal_case_contacts_purged = _purge_stale_internal_contacts(db)
     stale_internal_case_contacts_purged += _purge_configured_internal_case_contacts()
