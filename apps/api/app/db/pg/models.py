@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.pg.base import Base
@@ -97,5 +97,107 @@ class ContactCache(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class AgencyClient(Base):
+    __tablename__ = "agency_clients"
+
+    client_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    industry: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    primary_contact_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    primary_contact_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AgencyLead(Base):
+    __tablename__ = "agency_leads"
+
+    lead_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    company_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    contact_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    contact_email: Mapped[str] = mapped_column(String(320), nullable=False)
+    source: Mapped[str] = mapped_column(String(120), nullable=False, default="referral")
+    stage: Mapped[str] = mapped_column(String(32), nullable=False, default="new")
+    estimated_budget: Mapped[float | None] = mapped_column(Float, nullable=True)
+    next_follow_up_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AgencyProject(Base):
+    __tablename__ = "agency_projects"
+
+    project_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    client_id: Mapped[str] = mapped_column(String(36), ForeignKey("agency_clients.client_id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    service_line: Mapped[str] = mapped_column(String(120), nullable=False, default="branding")
+    stage: Mapped[str] = mapped_column(String(32), nullable=False, default="planning")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    budget: Mapped[float | None] = mapped_column(Float, nullable=True)
+    start_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AgencyProposal(Base):
+    __tablename__ = "agency_proposals"
+
+    proposal_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    lead_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_leads.lead_id"), nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_projects.project_id"), nullable=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    amount: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")
+    sent_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgencyContract(Base):
+    __tablename__ = "agency_contracts"
+
+    contract_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    proposal_id: Mapped[str] = mapped_column(String(36), ForeignKey("agency_proposals.proposal_id"), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending_signature")
+    signed_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgencyTask(Base):
+    __tablename__ = "agency_tasks"
+
+    task_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    project_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_projects.project_id"), nullable=True)
+    lead_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_leads.lead_id"), nullable=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    owner: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="open")
+    due_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    priority: Mapped[str] = mapped_column(String(32), nullable=False, default="medium")
+
+
+class AgencyNote(Base):
+    __tablename__ = "agency_notes"
+
+    note_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    lead_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_leads.lead_id"), nullable=True)
+    client_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_clients.client_id"), nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("agency_projects.project_id"), nullable=True)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AgencyFollowUp(Base):
+    __tablename__ = "agency_follow_ups"
+
+    follow_up_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    lead_id: Mapped[str] = mapped_column(String(36), ForeignKey("agency_leads.lead_id"), nullable=False)
+    due_on: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="email")
+    completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
 Index("ix_interactions_timestamp", Interaction.timestamp)
 Index("ix_chunks_interaction", Chunk.interaction_id)
+Index("ix_agency_leads_stage", AgencyLead.stage)
+Index("ix_agency_projects_stage", AgencyProject.stage)

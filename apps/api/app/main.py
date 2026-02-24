@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.v1.routes import admin, cases, contacts, drafts, health, ingest, news, resolution, scores
+from app.api.v1.routes import admin, agency, cases, contacts, drafts, health, ingest, news, resolution, scores
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.pg.base import Base
@@ -39,6 +39,7 @@ def on_startup() -> None:
 
 
 app.include_router(health.router, prefix=settings.api_prefix)
+app.include_router(agency.router, prefix=settings.api_prefix)
 app.include_router(ingest.router, prefix=settings.api_prefix)
 app.include_router(contacts.router, prefix=settings.api_prefix)
 app.include_router(scores.router, prefix=settings.api_prefix)

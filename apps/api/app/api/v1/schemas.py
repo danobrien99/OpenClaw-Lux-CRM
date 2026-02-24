@@ -377,3 +377,119 @@ class BackfillRunReportResponse(BaseModel):
     raw_event_id: str
     created: bool
     status: str
+
+
+class AgencyLeadCreate(BaseModel):
+    company_name: str
+    contact_name: str
+    contact_email: str
+    source: str = "referral"
+    estimated_budget: float | None = None
+    summary: str | None = None
+    next_follow_up_on: datetime | None = None
+
+
+class AgencyLeadItem(BaseModel):
+    lead_id: str
+    company_name: str
+    contact_name: str
+    contact_email: str
+    source: str
+    stage: str
+    estimated_budget: float | None = None
+    next_follow_up_on: datetime | None = None
+    summary: str | None = None
+
+
+class AgencyClientCreate(BaseModel):
+    name: str
+    industry: str | None = None
+    primary_contact_name: str | None = None
+    primary_contact_email: str | None = None
+    notes: str | None = None
+
+
+class AgencyClientItem(BaseModel):
+    client_id: str
+    name: str
+    industry: str | None = None
+    primary_contact_name: str | None = None
+    primary_contact_email: str | None = None
+    status: str
+    notes: str | None = None
+
+
+class AgencyProjectCreate(BaseModel):
+    client_id: str
+    name: str
+    service_line: str = "branding"
+    stage: str = "planning"
+    budget: float | None = None
+
+
+class AgencyProjectItem(BaseModel):
+    project_id: str
+    client_id: str
+    name: str
+    service_line: str
+    stage: str
+    status: str
+    budget: float | None = None
+
+
+class AgencyProposalCreate(BaseModel):
+    title: str
+    amount: float
+    lead_id: str | None = None
+    project_id: str | None = None
+    status: str = "draft"
+
+
+class AgencyProposalItem(BaseModel):
+    proposal_id: str
+    title: str
+    amount: float
+    status: str
+    lead_id: str | None = None
+    project_id: str | None = None
+
+
+class AgencyTaskCreate(BaseModel):
+    title: str
+    owner: str | None = None
+    status: str = "open"
+    priority: str = "medium"
+    lead_id: str | None = None
+    project_id: str | None = None
+
+
+class AgencyTaskItem(BaseModel):
+    task_id: str
+    title: str
+    owner: str | None = None
+    status: str
+    priority: str
+    lead_id: str | None = None
+    project_id: str | None = None
+
+
+class AgencyDashboardMetrics(BaseModel):
+    leads_total: int
+    leads_by_stage: dict[str, int] = Field(default_factory=dict)
+    clients_total: int
+    active_projects: int
+    pipeline_value: float
+    proposals_outstanding: int
+    contracts_pending: int
+    open_tasks: int
+    overdue_follow_ups: int
+
+
+class AgencyDashboardResponse(BaseModel):
+    asof: datetime
+    metrics: AgencyDashboardMetrics
+    leads: list[AgencyLeadItem] = Field(default_factory=list)
+    clients: list[AgencyClientItem] = Field(default_factory=list)
+    projects: list[AgencyProjectItem] = Field(default_factory=list)
+    proposals: list[AgencyProposalItem] = Field(default_factory=list)
+    tasks: list[AgencyTaskItem] = Field(default_factory=list)
