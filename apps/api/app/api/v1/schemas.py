@@ -493,3 +493,43 @@ class AgencyDashboardResponse(BaseModel):
     projects: list[AgencyProjectItem] = Field(default_factory=list)
     proposals: list[AgencyProposalItem] = Field(default_factory=list)
     tasks: list[AgencyTaskItem] = Field(default_factory=list)
+
+
+class OpenClawProjectUpsert(BaseModel):
+    client_id: str | None = None
+    name: str | None = None
+    service_line: str | None = None
+    stage: str | None = None
+    status: str | None = None
+    budget: float | None = None
+    start_date: datetime | None = None
+    due_date: datetime | None = None
+
+
+class OpenClawFollowUpCreate(BaseModel):
+    lead_id: str
+    due_on: datetime
+    channel: str = "email"
+    completed: bool = False
+
+
+class OpenClawFollowUpItem(BaseModel):
+    follow_up_id: str
+    lead_id: str
+    due_on: datetime
+    channel: str
+    completed: bool
+
+
+class OpenClawFollowUpListResponse(BaseModel):
+    items: list[OpenClawFollowUpItem] = Field(default_factory=list)
+
+
+class OpenClawDashboardSummary(BaseModel):
+    asof: datetime
+    leads_total: int
+    active_projects: int
+    open_follow_ups: int
+    due_today_follow_ups: int
+    overdue_follow_ups: int
+    pipeline_value: float

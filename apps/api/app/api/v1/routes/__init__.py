@@ -13,6 +13,7 @@ __all__ = [
     "health",
     "ingest",
     "news",
+    "openclaw_crm",
     "resolution",
     "scores",
 ]

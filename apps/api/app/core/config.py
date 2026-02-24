@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     queue_retry_interval_seconds: int = Field(default=60, ge=5, le=3600)
 
     n8n_webhook_secret: str = ""
+    openclaw_integration_token: str = ""
     cors_allow_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     google_sheets_id: str = ""

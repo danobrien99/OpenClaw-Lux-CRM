@@ -7,6 +7,8 @@ app/api/v1/deps.py
 app/api/v1/schemas.py
 app/api/v1/routes/__init__.py
 app/api/v1/routes/admin.py
+app/api/v1/routes/agency.py
+app/api/v1/routes/cases.py
 app/api/v1/routes/contacts.py
 app/api/v1/routes/drafts.py
 app/api/v1/routes/health.py
@@ -30,6 +32,8 @@ app/db/pg/session.py
 app/db/pg/migrations/__init__.py
 app/db/pg/migrations/env.py
 app/db/pg/migrations/versions/20260210_0001_initial_schema.py
+app/db/pg/migrations/versions/20260221_0002_interaction_processing_error.py
+app/db/pg/migrations/versions/20260221_0003_expand_contact_id_length.py
 app/db/pg/migrations/versions/__init__.py
 app/integrations/__init__.py
 app/integrations/cognee_oss_adapter.py
@@ -52,6 +56,7 @@ app/services/embeddings/vector_store.py
 app/services/extraction/__init__.py
 app/services/extraction/cognee_client.py
 app/services/extraction/cognee_mapper.py
+app/services/identity/internal_users.py
 app/services/ingest/__init__.py
 app/services/ingest/normalize.py
 app/services/ingest/store_raw.py
@@ -63,6 +68,9 @@ app/services/memory/temporal_claims.py
 app/services/news/__init__.py
 app/services/news/ingest_news.py
 app/services/news/match_contacts.py
+app/services/ontology/__init__.py
+app/services/ontology/mapper.py
+app/services/ontology/runtime_contract.py
 app/services/prompts/__init__.py
 app/services/prompts/registry.py
 app/services/prompts/style_learning.py
@@ -76,7 +84,10 @@ app/services/scoring/relationship_score.py
 app/services/scoring/snapshots.py
 app/tests/__init__.py
 app/tests/test_admin_backfill_status.py
+app/tests/test_agency_routes.py
+app/tests/test_cases_routes.py
 app/tests/test_claims.py
+app/tests/test_cognee_mapper.py
 app/tests/test_contacts_sync.py
 app/tests/test_content_signals.py
 app/tests/test_drafting.py
@@ -84,12 +95,18 @@ app/tests/test_drafts_routes.py
 app/tests/test_embedder.py
 app/tests/test_identity_resolution.py
 app/tests/test_ingest.py
+app/tests/test_internal_users.py
 app/tests/test_local_oss_adapters.py
+app/tests/test_mem0_mapper.py
 app/tests/test_news_match.py
+app/tests/test_ontology_mapper.py
+app/tests/test_ontology_mapper_semantic_gates.py
+app/tests/test_ontology_runtime_contract.py
 app/tests/test_prompt_registry.py
 app/tests/test_score_routes.py
 app/tests/test_scoring.py
 app/tests/test_style_learning.py
+app/tests/test_worker_semantic_claim_gates.py
 app/workers/__init__.py
 app/workers/jobs.py
 app/workers/queue.py
